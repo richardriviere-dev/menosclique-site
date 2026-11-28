@@ -540,7 +540,7 @@ export const especialidadesConteudo: Record<string, EspConteudo> = {
       { q: "O odontograma interativo serve para qual especialidade?", a: "É específico para odontologia — dentista, ortodontista e implantodontista. Registra o plano de tratamento dente a dente e o que já foi executado, direto na ficha do paciente." },
       { q: "Como funciona o plano recorrente para manutenções mensais?", a: "O plano recorrente gera cobrança mensal automática (mensalidade), ideal para manutenção ortodôntica ou acompanhamento periódico, com saldo e histórico de sessões controlados pelo sistema." },
       { q: "Dá para controlar quantas sessões já foram usadas de um pacote fechado?", a: "Sim, o pacote por sessões mantém o saldo controlado automaticamente a cada atendimento, evitando cobrar a mais ou perder o controle do que já foi consumido pelo paciente." },
-      { q: "O sistema faz assinatura digital ICP-Brasil nos documentos?", a: "Não. Os documentos são gerados em PDF a partir de modelo, com numeração e anulação auditada, mas o MenosClique não oferece assinatura digital com certificado ICP-Brasil." }
+      { q: "O sistema faz assinatura digital ICP-Brasil nos documentos?", a: "Sim. Os documentos são gerados em PDF a partir de modelo, com numeração e anulação auditada, e podem ser assinados com certificado digital ICP-Brasil em nuvem e enviados ao paciente pelo WhatsApp." }
     ]
   },
   "ortodontista": {
