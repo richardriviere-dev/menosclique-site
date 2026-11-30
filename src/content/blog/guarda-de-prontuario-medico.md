@@ -77,7 +77,7 @@ A Resolução CFM nº 1.821/2007 permite a digitalização e a guarda eletrônic
 - **NGS1**: sistema de registro eletrônico de saúde que atende aos requisitos de segurança, mas exige a manutenção do documento físico quando houver.
 - **NGS2**: acrescenta requisitos de assinatura digital com certificado ICP-Brasil, permitindo a **eliminação do papel** após a digitalização.
 
-Ou seja: para eliminar fisicamente o prontuário em papel com segurança jurídica, o ideal é utilizar um sistema que atenda ao nível NGS2, com uso de certificado digital. Adotar um bom [prontuário eletrônico](/blog/prontuario-eletronico) reduz risco, custo de armazenamento e tempo de recuperação de documentos.
+Ou seja: para eliminar fisicamente o prontuário em papel com segurança jurídica, o ideal é utilizar um sistema que atenda ao nível NGS2, com uso de certificado digital. Adotar um bom [prontuário eletrônico](/blog/guia-prontuario-eletronico/) reduz risco, custo de armazenamento e tempo de recuperação de documentos.
 
 Na prática, o certificado digital ICP-Brasil funciona como a assinatura que garante autoria e integridade do registro: qualquer alteração posterior ao documento assinado é detectável, o que dá ao arquivo eletrônico o mesmo valor probatório que o papel teria. Antes de contratar um sistema, verifique se ele possui certificação SBIS-CFM válida e vigente, se oferece trilha de auditoria (logs de quem acessou, criou ou alterou cada registro) e se o backup é redundante. Esses três pontos são o que sustenta juridicamente a eliminação do papel.
 
