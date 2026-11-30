@@ -29,6 +29,9 @@ export interface Guia {
   resposta: string; // resposta curta, citável
   secoes: GuiaSecao[];
   faqs: { q: string; a: string }[];
+  // Artigos do blog com a MESMA intenção de busca: o canonical deles aponta para este guia
+  // (fica no site, não no arquivo do artigo, para o robô do blog não desfazer ao atualizar).
+  consolida?: string[];
 }
 
 export const guias: Guia[] = [
@@ -85,6 +88,7 @@ export const guias: Guia[] = [
   },
   {
     slug: "quanto-custa-sistema-para-clinica",
+    consolida: ["quanto-custa-sistema-para-clinica"],
     seoTitle: "Quanto custa um sistema para clínica? Modelos de preço e o que perguntar — MenosClique",
     description: `Entenda como os sistemas para clínicas cobram (por profissional, por módulo, implantação) e quanto custa o MenosClique: a partir de ${precoBase}/mês com tudo incluído.`,
     eyebrow: "Preço de sistema para clínica",
@@ -130,6 +134,7 @@ export const guias: Guia[] = [
   },
   {
     slug: "sistema-gratis-para-consultorio",
+    consolida: ["sistema-gratis-para-clinica-vale-a-pena"],
     seoTitle: "Sistema grátis para consultório: vale a pena? — MenosClique",
     description: `Sistema grátis para consultório: o que avaliar antes de usar um plano gratuito e como testar o MenosClique ${TRIAL_DAYS} dias grátis, sem cartão, com tudo liberado.`,
     eyebrow: "Sistema grátis para consultório",

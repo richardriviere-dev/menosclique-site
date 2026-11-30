@@ -2,6 +2,7 @@
 import { TRIAL_DAYS } from "../../data/trial";
 import Base from "../../layouts/Base.astro";
 import { getCollection, render } from "astro:content";
+import { guias } from "../../data/guias";
 
 export async function getStaticPaths() {
   const posts = await getCollection("blog");
@@ -16,6 +17,9 @@ const register = "https://app.menosclique.com.br/Register";
 const all = (await getCollection("blog")).filter((p) => p.id !== post.id)
   .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
 const related = [...all.filter((p) => p.data.category === post.data.category), ...all.filter((p) => p.data.category !== post.data.category)].slice(0, 3);
+// Artigo consolidado num guia de compra: canonical aponta para o guia (evita disputar a mesma busca).
+const guiaDono = guias.find((g) => g.consolida?.includes(post.id));
+const pagePath = guiaDono ? `/${guiaDono.slug}` : `/blog/${post.id}`;
 const url = `https://www.menosclique.com.br/blog/${post.id}/`;
 const modified = post.data.updatedDate ?? post.data.pubDate;
 
@@ -48,7 +52,7 @@ const schema = {
   ...(post.data.cover ? { image: `https://www.menosclique.com.br${post.data.cover}` } : {}),
 };
 ---
-<Base title={seoTitle} description={seoDesc} path={`/blog/${post.id}`} ogType="article">
+<Base title={seoTitle} description={seoDesc} path={pagePath} ogType="article">
   <script type="application/ld+json" set:html={JSON.stringify(schema)} />
   <script type="application/ld+json" set:html={JSON.stringify(breadcrumb)} />
 
