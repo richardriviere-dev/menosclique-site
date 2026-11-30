@@ -3,6 +3,7 @@ import { TRIAL_DAYS } from "../../data/trial";
 import Base from "../../layouts/Base.astro";
 import { getCollection, render } from "astro:content";
 import { guias } from "../../data/guias";
+import { especialidades } from "../../data/especialidades";
 
 export async function getStaticPaths() {
   const posts = await getCollection("blog");
@@ -21,6 +22,19 @@ const related = [...all.filter((p) => p.data.category === post.data.category), .
 const guiaDono = guias.find((g) => g.consolida?.includes(post.id));
 const pagePath = guiaDono ? `/${guiaDono.slug}` : `/blog/${post.id}`;
 const url = `https://www.menosclique.com.br/blog/${post.id}/`;
+
+// Quadro "Escolhendo um sistema?": leva quem lê o artigo (muitos chegam por citação de IA) às
+// páginas de decisão de compra. Especialidade detectada pelo radical no endereço/título do artigo
+// (ex.: "prontuario-fonoaudiologico" -> Fonoaudiologia); sem especialidade, mostra só os guias.
+const semAcento = (t: string) => t.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+const radicalEspecial: Record<string, string[]> = {
+  "clinico-geral": ["clinico geral", "clinico-geral", "clinica geral", "clinica-geral"],
+  "terapeuta-ocupacional": ["ocupacion"],
+  "cirurgiao-plastico": ["plastic"],
+};
+const alvo = semAcento(`${post.id} ${post.data.title}`);
+const especialidadeDoArtigo = especialidades.find((e) =>
+  (radicalEspecial[e.slug] ?? [semAcento(e.especialidade).slice(0, 6)]).some((r) => alvo.includes(r)));
 const modified = post.data.updatedDate ?? post.data.pubDate;
 
 // SERP: título até ~60 caracteres (sufixo de marca só quando cabe) e descrição até 158.
@@ -74,6 +88,16 @@ const schema = {
         <Content />
       </div>
 
+      <nav class="art__buy" aria-label="Escolhendo um sistema">
+        <h3>Escolhendo um sistema?</h3>
+        <div class="art__buy-links">
+          {especialidadeDoArtigo && (
+            <a href={`/especialidades/${especialidadeDoArtigo.slug}/`} class="art__buy-link art__buy-link--main">Sistema para {especialidadeDoArtigo.profissional}</a>
+          )}
+          {guias.map((g) => <a href={`/${g.slug}/`} class="art__buy-link">{g.eyebrow}</a>)}
+        </div>
+      </nav>
+
       <div class="art__cta">
         <h3>Menos cliques, mais cuidado na sua clínica.</h3>
         <p>Agenda, prontuário e financeiro em um só sistema. Teste grátis por {TRIAL_DAYS} dias, sem cartão.</p>
@@ -97,6 +121,13 @@ const schema = {
   </article>
 
   <style>
+    .art__buy { margin: 40px 0 8px; padding: 22px 22px 18px; border: 1px solid var(--line); border-radius: var(--r); background: var(--bg-mint); }
+    .art__buy h3 { font-size: 1.15rem; margin: 0 0 14px; }
+    .art__buy-links { display: flex; flex-wrap: wrap; gap: 10px; }
+    .art__buy-link { display: inline-flex; align-items: center; min-height: 44px; background: #fff; border: 1px solid var(--line); border-radius: 999px; padding: 8px 16px; font-size: .95rem; font-weight: 500; color: var(--ink-soft); text-decoration: none; transition: .18s; }
+    .art__buy-link:hover { border-color: var(--turq); color: var(--turq-ink); }
+    .art__buy-link--main { border-color: var(--turq); color: var(--turq-ink); font-weight: 600; }
+    @media (max-width: 560px) { .art__buy-link { width: 100%; justify-content: center; text-align: center; } }
     .art__head { position: relative; padding-top: clamp(36px, 5vw, 60px); padding-bottom: 30px; overflow: hidden; }
     .art__head-bg { position: absolute; inset: 0; z-index: -1; background: radial-gradient(50% 60% at 50% 0%, rgba(34,199,201,.14), transparent 60%), linear-gradient(180deg, #f3fbfb, #fff); }
     .art__back { color: var(--turq-ink); font-weight: 600; font-size: .92rem; }
@@ -115,6 +146,8 @@ const schema = {
     .prose :global(h3) { font-family: var(--font-display); font-size: 1.25rem; color: var(--ink); margin: 1.5em 0 .4em; }
     .prose :global(p) { margin: 1em 0; }
     .prose :global(ul), .prose :global(ol) { margin: 1em 0; padding-left: 1.4em; }
+    /* Tabelas dos artigos (escritas pelo robô) rolam dentro de si no celular, sem empurrar a página. */
+    .prose :global(table) { display: block; max-width: 100%; overflow-x: auto; }
     .prose :global(li) { margin: .5em 0; }
     .prose :global(strong) { color: var(--ink); font-weight: 600; }
     .prose :global(a) { color: var(--turq-ink); text-decoration: underline; text-underline-offset: 3px; font-weight: 500; }
