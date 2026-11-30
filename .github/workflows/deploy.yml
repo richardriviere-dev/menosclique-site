@@ -63,6 +63,16 @@ jobs:
           done
           exit 1
 
-      # Avisa os buscadores compatíveis com IndexNow (Bing, Yandex e parceiros) sobre todas as URLs.
+      # Avisa os buscadores compatíveis com IndexNow (Bing, Yandex e parceiros) SÓ das páginas
+      # novas, alteradas ou removidas. O manifesto do último aviso fica no servidor, FORA da pasta
+      # pública. Nunca bloqueia o deploy (o site já está no ar neste ponto).
       - name: Avisar buscadores (IndexNow)
-        run: python3 deploy/indexnow.py
+        continue-on-error: true
+        run: |
+          SSH="ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=yes -o ConnectTimeout=20"
+          M=/var/lib/menosclique-site/indexnow-manifest.json
+          $SSH root@179.198.109.50 "cat $M 2>/dev/null" > prev.json || echo '{}' > prev.json
+          python3 deploy/indexnow.py prev.json new.json
+          if [ -f new.json ]; then
+            $SSH root@179.198.109.50 "mkdir -p /var/lib/menosclique-site && cat > $M" < new.json
+          fi
