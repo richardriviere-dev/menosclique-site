@@ -10,6 +10,12 @@ on:
       - 'README.md'
       - '.gitignore'
   workflow_dispatch:
+  # Rede de segurança: a cada 30 min confere se o site no ar está na versão do código.
+  # A rede entre o GitHub e o servidor às vezes cai por mais de 13 min (08/11 e 12/12/2026:
+  # o servidor estava de pé, mas a conexão nem chegava nele) e o artigo do dia ficava fora do ar
+  # até o deploy do dia seguinte. Agora ele entra sozinho assim que a rede volta.
+  schedule:
+    - cron: '*/30 * * * *'
 
 # Evita dois deploys ao mesmo tempo.
 concurrency:
@@ -17,7 +23,23 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # Só no agendamento: compara a versão publicada (version.txt no site) com a do código.
+  verificar:
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    outputs:
+      desatualizado: ${{ steps.cmp.outputs.desatualizado }}
+    steps:
+      - id: cmp
+        run: |
+          NO_AR=$(curl -fsS --max-time 20 https://www.menosclique.com.br/version.txt || echo "indisponivel")
+          echo "No ar: $NO_AR | Código: $GITHUB_SHA"
+          if [ "$NO_AR" = "$GITHUB_SHA" ]; then echo "desatualizado=false" >> "$GITHUB_OUTPUT"; else echo "desatualizado=true" >> "$GITHUB_OUTPUT"; fi
+
   build-deploy:
+    needs: verificar
+    # Push/manual: sempre. Agendamento: só se o site no ar estiver atrás do código.
+    if: always() && (github.event_name != 'schedule' || needs.verificar.outputs.desatualizado == 'true')
     runs-on: ubuntu-latest
     steps:
       - name: Baixar o código
@@ -33,7 +55,10 @@ jobs:
         run: npm ci
 
       - name: Montar o site (build)
-        run: npm run build
+        run: |
+          npm run build
+          # Marca de versão lida pela verificação agendada (não é página; fora do sitemap).
+          echo "$GITHUB_SHA" > dist/version.txt
 
       - name: Preparar a chave de acesso ao servidor
         run: |
