@@ -1,0 +1,10 @@
+[Unit]
+Description=MenosClique: confere a cada 2 minutos se ha site novo para publicar
+
+[Timer]
+OnBootSec=1min
+OnUnitActiveSec=2min
+Persistent=true
+
+[Install]
+WantedBy=timers.target
